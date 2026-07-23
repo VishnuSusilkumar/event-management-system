@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { Check, ChevronsUpDown } from "lucide-react";
 import {
@@ -7,6 +8,7 @@ import {
   selectActiveProfileId,
   setActiveProfileId,
 } from "@/features/profiles/profileSlice";
+import { useFixedMenuStyle } from "@/hooks/useFixedMenuStyle";
 
 function ProfileSwitcher() {
   const dispatch = useDispatch();
@@ -16,6 +18,13 @@ function ProfileSwitcher() {
   const [search, setSearch] = useState("");
   const [newName, setNewName] = useState("");
   const rootRef = useRef(null);
+  const triggerRef = useRef(null);
+  const menuRef = useRef(null);
+  const menuStyle = useFixedMenuStyle(open, triggerRef, {
+    matchWidth: false,
+    menuWidth: 280,
+    align: "end",
+  });
 
   const activeProfile = profiles.find(
     (profile) => profile._id === activeProfileId,
@@ -31,8 +40,9 @@ function ProfileSwitcher() {
 
   useEffect(() => {
     const handleClick = (event) => {
-      if (rootRef.current && !rootRef.current.contains(event.target))
-        setOpen(false);
+      const inTrigger = rootRef.current?.contains(event.target);
+      const inMenu = menuRef.current?.contains(event.target);
+      if (!inTrigger && !inMenu) setOpen(false);
     };
 
     document.addEventListener("mousedown", handleClick);
@@ -53,6 +63,7 @@ function ProfileSwitcher() {
     <div className="dropdown" ref={rootRef}>
       <button
         type="button"
+        ref={triggerRef}
         className="btn btn-outline dropdown-trigger"
         onClick={() => setOpen((prev) => !prev)}
       >
@@ -62,65 +73,72 @@ function ProfileSwitcher() {
         <ChevronsUpDown />
       </button>
 
-      {open && (
-        <div className="dropdown-menu align-end">
-          <input
-            className="input dropdown-search"
-            placeholder="Search current profile..."
-            value={search}
-            onChange={(event) => setSearch(event.target.value)}
-          />
-          <ul className="dropdown-list">
-            {filtered.length === 0 && (
-              <li className="dropdown-empty">No profiles found.</li>
-            )}
-            {filtered.map((profile) => {
-              const selected = profile._id === activeProfileId;
-              return (
-                <li key={profile._id}>
-                  <button
-                    type="button"
-                    className={
-                      selected ? "dropdown-item selected" : "dropdown-item"
+      {open &&
+        menuStyle &&
+        createPortal(
+          <div
+            className="dropdown-menu dropdown-menu-fixed"
+            ref={menuRef}
+            style={menuStyle}
+          >
+            <input
+              className="input dropdown-search"
+              placeholder="Search current profile..."
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+            />
+            <ul className="dropdown-list">
+              {filtered.length === 0 && (
+                <li className="dropdown-empty">No profiles found.</li>
+              )}
+              {filtered.map((profile) => {
+                const selected = profile._id === activeProfileId;
+                return (
+                  <li key={profile._id}>
+                    <button
+                      type="button"
+                      className={
+                        selected ? "dropdown-item selected" : "dropdown-item"
+                      }
+                      onClick={() => {
+                        dispatch(setActiveProfileId(profile._id));
+                        setOpen(false);
+                        setSearch("");
+                      }}
+                    >
+                      <span>{profile.name}</span>
+                      <Check className="check" />
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+            <div className="dropdown-footer">
+              <div className="dropdown-add-row">
+                <input
+                  className="input"
+                  value={newName}
+                  onChange={(event) => setNewName(event.target.value)}
+                  placeholder="New profile"
+                  onKeyDown={(event) => {
+                    if (event.key === "Enter") {
+                      event.preventDefault();
+                      handleAdd();
                     }
-                    onClick={() => {
-                      dispatch(setActiveProfileId(profile._id));
-                      setOpen(false);
-                      setSearch("");
-                    }}
-                  >
-                    <span>{profile.name}</span>
-                    <Check className="check" />
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
-          <div className="dropdown-footer">
-            <div className="dropdown-add-row">
-              <input
-                className="input"
-                value={newName}
-                onChange={(event) => setNewName(event.target.value)}
-                placeholder="New profile"
-                onKeyDown={(event) => {
-                  if (event.key === "Enter") {
-                    event.preventDefault();
-                    handleAdd();
-                  }
-                }}
-              />
-              <button
-                type="button"
-                className="btn btn-primary"
-                onClick={handleAdd}
-              >
-                Add
-              </button>
+                  }}
+                />
+                <button
+                  type="button"
+                  className="btn btn-primary"
+                  onClick={handleAdd}
+                >
+                  Add
+                </button>
+              </div>
             </div>
-          </div>
-        </div>
-      )}
+          </div>,
+          document.body,
+        )}
     </div>
   );
 }

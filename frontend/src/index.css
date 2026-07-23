@@ -520,7 +520,7 @@ select {
 .dropdown-menu.align-end {
   left: auto;
   right: 0;
-  width: 280px;
+  width: min(280px, calc(100vw - 1.5rem));
 }
 
 .dropdown-search-wrap {
