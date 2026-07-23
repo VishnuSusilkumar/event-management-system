@@ -1,0 +1,17 @@
+export const MESSAGES = {
+  PROFILE_CREATED: "Profile created successfully",
+  PROFILE_UPDATED: "Profile updated successfully",
+  PROFILE_NOT_FOUND: "Profile not found",
+  PROFILE_NAME_REQUIRED: "Profile name is required",
+  INVALID_TIMEZONE: "Invalid timezone",
+  EVENT_CREATED: "Event created successfully",
+  EVENT_UPDATED: "Event updated successfully",
+  EVENT_NOT_FOUND: "Event not found",
+  EVENT_PROFILES_REQUIRED: "At least one profile is required",
+  EVENT_INVALID_RANGE: "End date/time must be after start date/time",
+  EVENT_START_REQUIRED: "Start date/time is required",
+  EVENT_END_REQUIRED: "End date/time is required",
+  EVENT_TIMEZONE_REQUIRED: "Event timezone is required",
+  INVALID_PROFILE_IDS: "One or more profile IDs are invalid",
+  SERVER_ERROR: "Internal server error",
+};
